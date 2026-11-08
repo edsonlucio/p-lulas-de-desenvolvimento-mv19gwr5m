@@ -50,6 +50,11 @@ export default function App() {
             <Route path="recuperar-senha" element={<PasswordRecovery />} />
             <Route path="esqueci-senha" element={<Navigate to="/recuperar-senha" replace />} />
             <Route path="redefinir-senha" element={<ResetPassword />} />
+            {/* Caminhos que o e-mail transacional usa ({SITE_URL}/reset-password etc.).
+                Sem estes aliases o link do e-mail cai em 404. */}
+            <Route path="reset-password" element={<ResetPassword />} />
+            <Route path="verify-email" element={<VerifyEmail />} />
+            <Route path="confirm-email-change" element={<ConfirmEmailChange />} />
             <Route path="verificar-email" element={<VerifyEmail />} />
             <Route path="confirmar-troca-email" element={<ConfirmEmailChange />} />
             <Route

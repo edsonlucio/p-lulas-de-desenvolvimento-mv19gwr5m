@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-08T19:43:42.489Z",
+  "generatedAt": "2026-11-08T19:49:06.297Z",
   "collections": [
     {
       "name": "users",
@@ -1890,6 +1890,12 @@
             "onCreate",
             "onUpdate"
           ]
+        },
+        {
+          "name": "kiwify_checkout_url",
+          "type": "text",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": [

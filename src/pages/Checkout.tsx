@@ -158,14 +158,16 @@ export default function Checkout() {
     throw new Error('Item para pedido não encontrado')
   }
 
-  // Ação principal do fluxo Kiwify (para cursos com link cadastrado)
+  // Ação principal do fluxo Kiwify (para curso ou combo com link cadastrado)
   async function handleGoToKiwifyCheckout() {
-    if (!user || !course || !course.kiwify_checkout_url) return
+    // O link pode estar no curso ou no combo — quem define é o item aberto.
+    const checkoutUrl = (course?.kiwify_checkout_url || combo?.kiwify_checkout_url || '').trim()
+    if (!user || !checkoutUrl) return
     setRedirectingKiwify(true)
     setError('')
     try {
       const pendingOrder = await ensureOrder()
-      const baseUrl = course.kiwify_checkout_url.trim()
+      const baseUrl = checkoutUrl
       const separator = baseUrl.includes('?') ? '&' : '?'
       const kiwifyUrl = `${baseUrl}${separator}src=${encodeURIComponent(pendingOrder.id)}&s1=${encodeURIComponent(pendingOrder.id)}&email=${encodeURIComponent(user.email)}&name=${encodeURIComponent(user.name || '')}`
 
@@ -229,7 +231,7 @@ export default function Checkout() {
   }
 
   const hasKiwify = Boolean(
-    course?.kiwify_checkout_url && course.kiwify_checkout_url.trim().length > 0,
+    (course?.kiwify_checkout_url || combo?.kiwify_checkout_url || '').trim().length > 0,
   )
 
   return (

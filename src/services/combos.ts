@@ -43,6 +43,7 @@ export async function createCombo(data: {
   price: number
   original_price?: number
   active: boolean
+  kiwify_checkout_url?: string
 }): Promise<ComboRecord> {
   return pb.collection<ComboRecord>('combos').create(data)
 }
@@ -57,6 +58,7 @@ export async function updateCombo(
     price: number
     original_price: number
     active: boolean
+    kiwify_checkout_url: string
   }>,
 ): Promise<ComboRecord> {
   return pb.collection<ComboRecord>('combos').update(id, data)

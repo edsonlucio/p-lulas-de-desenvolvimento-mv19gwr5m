@@ -38,6 +38,7 @@ export function AdminCombosSection({ combos, courses, onRefresh }: AdminCombosSe
     price: '497',
     active: true,
     selectedCourses: [] as string[],
+    kiwify_checkout_url: '',
   })
 
   function openCreate() {
@@ -56,6 +57,7 @@ export function AdminCombosSection({ combos, courses, onRefresh }: AdminCombosSe
       price: String(suggestedPrice),
       active: true,
       selectedCourses: initialCourses,
+      kiwify_checkout_url: '',
     })
     setModalOpen(true)
   }
@@ -69,6 +71,7 @@ export function AdminCombosSection({ combos, courses, onRefresh }: AdminCombosSe
       price: String(combo.price),
       active: combo.active,
       selectedCourses: combo.courses || [],
+      kiwify_checkout_url: combo.kiwify_checkout_url || '',
     })
     setModalOpen(true)
   }
@@ -141,6 +144,7 @@ export function AdminCombosSection({ combos, courses, onRefresh }: AdminCombosSe
           price: numericPrice,
           original_price: calculatedSum,
           active: form.active,
+          kiwify_checkout_url: form.kiwify_checkout_url.trim(),
         })
         toast({ title: 'Combo atualizado com sucesso!' })
       } else {
@@ -152,6 +156,7 @@ export function AdminCombosSection({ combos, courses, onRefresh }: AdminCombosSe
           price: numericPrice,
           original_price: calculatedSum,
           active: form.active,
+          kiwify_checkout_url: form.kiwify_checkout_url.trim(),
         })
         toast({ title: 'Combo criado com sucesso!' })
       }
@@ -432,6 +437,21 @@ export function AdminCombosSection({ combos, courses, onRefresh }: AdminCombosSe
                   </span>
                 </div>
               )}
+            </div>
+
+            <div>
+              <Label>Link de checkout Kiwify (opcional)</Label>
+              <Input
+                className="mt-1.5"
+                type="url"
+                placeholder="https://pay.kiwify.com.br/..."
+                value={form.kiwify_checkout_url}
+                onChange={(e) => setForm({ ...form, kiwify_checkout_url: e.target.value })}
+              />
+              <p className="mt-1 text-[11px] text-brand-muted">
+                Com o link preenchido, o botão &quot;Quero me matricular&quot; leva o aluno direto
+                para o checkout da Kiwify. Sem ele, usa o checkout demonstrativo.
+              </p>
             </div>
 
             <div className="flex items-center justify-between rounded-xl border border-brand-border p-3">

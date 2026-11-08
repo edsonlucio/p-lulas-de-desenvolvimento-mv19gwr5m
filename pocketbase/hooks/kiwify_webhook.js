@@ -254,27 +254,57 @@ routerAdd('POST', '/backend/v1/kiwify-webhook', (e) => {
 
         const userId = txOrder.getString('user')
         const courseId = txOrder.getString('course')
+        const comboId = txOrder.getString('combo')
 
-        // Matrícula ativa
-        const existingEnrollments = txApp.findRecordsByFilter(
-          'enrollments',
-          'user = {:user} && course = {:course}',
-          'created',
-          1,
-          0,
-          { user: userId, course: courseId },
-        )
+        // Quais cursos esta compra libera.
+        // Curso avulso → um. Combo → todos os cursos que compõem o combo.
+        // Antes o combo caía no ramo do curso com `course` vazio: o aluno pagava
+        // e ficava sem acesso a nada.
+        let courseIds = []
+        if (comboId) {
+          try {
+            const comboRecord = txApp.findRecordById('combos', comboId)
+            // `courses` é uma relação múltipla: .get() devolve array de ids.
+            const comboCourses = comboRecord.get('courses')
+            if (comboCourses && comboCourses.length) {
+              for (let c = 0; c < comboCourses.length; c++) courseIds.push(String(comboCourses[c]))
+            }
+          } catch (errCombo) {
+            console.log('[KIWIFY_WEBHOOK] combo não encontrado: ' + errCombo)
+          }
+        } else if (courseId) {
+          courseIds.push(courseId)
+        }
 
-        if (existingEnrollments.length) {
-          existingEnrollments[0].set('situacao', 'ativa')
-          txApp.save(existingEnrollments[0])
-        } else {
-          const enrollCol = txApp.findCollectionByNameOrId('enrollments')
-          const newEnrollment = new Record(enrollCol)
-          newEnrollment.set('user', userId)
-          newEnrollment.set('course', courseId)
-          newEnrollment.set('situacao', 'ativa')
-          txApp.save(newEnrollment)
+        if (courseIds.length === 0) {
+          console.log(
+            '[KIWIFY_WEBHOOK] pedido ' + txOrder.id + ' sem curso nem combo para matricular.',
+          )
+        }
+
+        const enrollCol = txApp.findCollectionByNameOrId('enrollments')
+        for (let k = 0; k < courseIds.length; k++) {
+          const targetCourse = courseIds[k]
+
+          const existingEnrollments = txApp.findRecordsByFilter(
+            'enrollments',
+            'user = {:user} && course = {:course}',
+            'created',
+            1,
+            0,
+            { user: userId, course: targetCourse },
+          )
+
+          if (existingEnrollments.length) {
+            existingEnrollments[0].set('situacao', 'ativa')
+            txApp.save(existingEnrollments[0])
+          } else {
+            const newEnrollment = new Record(enrollCol)
+            newEnrollment.set('user', userId)
+            newEnrollment.set('course', targetCourse)
+            newEnrollment.set('situacao', 'ativa')
+            txApp.save(newEnrollment)
+          }
         }
 
         // Gamificação: pontos pela compra (50 pontos)

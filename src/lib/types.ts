@@ -122,6 +122,8 @@ export interface ComboRecord extends RecordModel {
   original_price?: number
   active: boolean
   thumbnail?: string
+  /** Link de checkout da Kiwify próprio do combo. */
+  kiwify_checkout_url?: string
   expand?: {
     courses?: CourseRecord[]
   }
